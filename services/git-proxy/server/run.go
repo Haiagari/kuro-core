@@ -39,8 +39,7 @@ func Run(ctx context.Context) error {
 		Kuro:    selectScanClient(),
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", handler.handleProxy)
+	mux := newMux(handler)
 
 	srv := &http.Server{
 		Addr:    listenAddr,
@@ -74,6 +73,22 @@ func Run(ctx context.Context) error {
 	case err := <-errCh:
 		return err
 	}
+}
+
+func newMux(handler *ProxyHandler) *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", handleHealthz)
+	mux.HandleFunc("/", handler.handleProxy)
+	return mux
+}
+
+func handleHealthz(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }
 
 // copyExtractedFiles copies the extracted files to the shared directory

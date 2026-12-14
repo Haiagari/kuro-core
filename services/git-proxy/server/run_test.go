@@ -2,6 +2,8 @@ package server
 
 import (
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -72,5 +74,17 @@ func TestCopyExtractedFiles(t *testing.T) {
 	}
 	if string(contents) != "result" {
 		t.Fatalf("copied contents = %q, want result", contents)
+	}
+}
+
+func TestHealthz(t *testing.T) {
+	mux := newMux(&ProxyHandler{})
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	rec := httptest.NewRecorder()
+
+	mux.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET /healthz status = %d, want %d", rec.Code, http.StatusOK)
 	}
 }
