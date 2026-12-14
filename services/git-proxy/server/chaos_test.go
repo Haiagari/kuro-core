@@ -79,6 +79,7 @@ func mockFaultyServer(faultType string, delay time.Duration) *httptest.Server {
 // the proxy strictly fails CLOSED and returns a CRITICAL finding.
 func TestChaos_APIConnectionRefused(t *testing.T) {
 	os.Setenv("PROXY_FAIL_MODE", "closed")
+	t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 	os.Setenv("KURO_URL", "http://127.0.0.1:59999") // Unreachable port
 	defer os.Unsetenv("KURO_URL")
 	defer os.Unsetenv("PROXY_FAIL_MODE")
@@ -107,6 +108,7 @@ func TestChaos_APIConnectionRefused(t *testing.T) {
 // triggers and fails CLOSED.
 func TestChaos_APITimeout(t *testing.T) {
 	os.Setenv("PROXY_FAIL_MODE", "closed")
+	t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 	defer os.Unsetenv("PROXY_FAIL_MODE")
 
 	server := mockFaultyServer("timeout", 0)
@@ -147,6 +149,7 @@ func TestChaos_APIServerErrors(t *testing.T) {
 	for _, fault := range faults {
 		t.Run(fault, func(t *testing.T) {
 			os.Setenv("PROXY_FAIL_MODE", "closed")
+			t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 			defer os.Unsetenv("PROXY_FAIL_MODE")
 
 			server := mockFaultyServer(fault, 0)
@@ -181,6 +184,7 @@ func TestChaos_CorruptAndMalformedResponses(t *testing.T) {
 	for _, fault := range payloadFaults {
 		t.Run(fault, func(t *testing.T) {
 			os.Setenv("PROXY_FAIL_MODE", "closed")
+			t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 			defer os.Unsetenv("PROXY_FAIL_MODE")
 
 			server := mockFaultyServer(fault, 0)
@@ -209,6 +213,7 @@ func TestChaos_CorruptAndMalformedResponses(t *testing.T) {
 // and recovers immediately once the API becomes healthy.
 func TestChaos_FlappingAPIRecovery(t *testing.T) {
 	os.Setenv("PROXY_FAIL_MODE", "closed")
+	t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 	defer os.Unsetenv("PROXY_FAIL_MODE")
 
 	var isHealthy atomic.Bool
@@ -265,6 +270,7 @@ func TestChaos_FlappingAPIRecovery(t *testing.T) {
 // TestChaos_ConcurrentPushesUnderChaos simulates 50 concurrent pushes during active network flapping.
 func TestChaos_ConcurrentPushesUnderChaos(t *testing.T) {
 	os.Setenv("PROXY_FAIL_MODE", "closed")
+	t.Setenv("KURO_ALLOW_INSECURE_HTTP", "1")
 	defer os.Unsetenv("PROXY_FAIL_MODE")
 
 	var reqCount atomic.Int64

@@ -188,6 +188,8 @@ Configuration variables:
 - `UPSTREAM_URL` (default `https://github.com`, `--upstream` flag)
 - `SCAN_MODE` (default `local`, executes `kuro scan --json`)
 - `KURO_BIN` (path to CLI binary, defaults to `kuro` on `PATH`)
+- `KURO_URL` (API mode, default `https://api:8080`; must use `https`; plaintext `http://` requires `KURO_ALLOW_INSECURE_HTTP=1`)
+- `KURO_API_KEY` (API mode authentication header)
 
 ---
 

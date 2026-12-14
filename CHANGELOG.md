@@ -20,6 +20,7 @@ Repository: [Haiagari/kuro-core](https://github.com/Haiagari/kuro-core)
 - Replace obsolete documented helper paths with Core commands; deploy installer delegates to the Core installer.
 
 ### Changed
+- Proxy API mode requires an `https` `KURO_URL` (default `https://api:8080`); plaintext `http://` endpoints are rejected unless `KURO_ALLOW_INSECURE_HTTP=1` is explicitly set for a trusted internal network.
 - Source builds report `dev`; current docs identify unreleased behavior and published-release availability separately.
 - Remove unsupported Jaccard/deduplication claims; document scan coverage, offline DB prerequisites, remediation/canary limits and proxy bypassability.
 - Add policy contract and regression tests for trust boundaries. Historical entries below describe prior claims/behavior, not current guarantees.
