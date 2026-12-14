@@ -10,6 +10,7 @@ Repository: [Haiagari/kuro-core](https://github.com/Haiagari/kuro-core)
 ## [Unreleased]
 
 ### Fixed
+- Expose `GET /healthz` on the Git proxy and define a real `HEALTHCHECK` in the standalone proxy image.
 - Preserve scanner process errors even with stdout; accept Gitleaks finding exit 1 only with valid nonempty findings. Reject Semgrep analysis errors, malformed TruffleHog NDJSON and invalid Checkov report shapes.
 - Require a prepared, fresh Trivy database for offline vulnerability scans; remove silent fallback. Add explicit online `scripts/update-trivy-db.sh` without source mounts.
 - Validate custom policies before scanning, combine scanner/severity/path filters, enforce safety floors, and remove inactive Grype/Syft rules.
