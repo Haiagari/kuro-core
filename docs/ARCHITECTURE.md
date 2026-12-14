@@ -48,7 +48,7 @@ git push proxy main
 
 A direct push to another remote bypasses the proxy. This is an opt-in developer gate, not proof of organization-wide enforcement. Temporary disk capacity, upstream authentication and the operating environment must be validated for a deployment. Successful upstream negotiation/metadata traffic is distinct from forwarding a rejected receive-pack payload.
 
-Environment: `LISTEN_ADDR`, `UPSTREAM_URL`, `SCAN_MODE`, `KURO_BIN`, and Enterprise `KURO_URL`/`KURO_API_KEY`. Advanced proxy behavior, including `PROXY_FAIL_MODE`, must be reviewed before deployment; explicitly enabling fail-open relaxes the default gate.
+Environment: `LISTEN_ADDR`, `UPSTREAM_URL`, `SCAN_MODE`, `KURO_BIN`, and Enterprise `KURO_URL` (https; plaintext requires explicit `KURO_ALLOW_INSECURE_HTTP=1`) / `KURO_API_KEY`. Advanced proxy behavior, including `PROXY_FAIL_MODE`, must be reviewed before deployment; explicitly enabling fail-open relaxes the default gate.
 
 ## Additional commands
 

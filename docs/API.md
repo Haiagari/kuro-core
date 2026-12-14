@@ -84,7 +84,7 @@ Doctor warnings may exit 0; it is not a successful vulnerability scan. Fix is he
 
 ## Proxy
 
-Default LISTEN_ADDR is `:8000` (all interfaces), UPSTREAM_URL is `https://github.com`, SCAN_MODE is local, and KURO_BIN is `kuro` on PATH (with a local build fallback). Use a loopback address explicitly for workstation-only access. `KURO_URL` / `KURO_API_KEY` select Enterprise API configuration with SCAN_MODE=api/remote/enterprise.
+Default LISTEN_ADDR is `:8000` (all interfaces), UPSTREAM_URL is `https://github.com`, SCAN_MODE is local, and KURO_BIN is `kuro` on PATH (with a local build fallback). Use a loopback address explicitly for workstation-only access. `KURO_URL` / `KURO_API_KEY` select Enterprise API configuration with SCAN_MODE=api/remote/enterprise. `KURO_URL` defaults to `https://api:8080` and must use `https`; plaintext `http://` URLs are rejected unless `KURO_ALLOW_INSECURE_HTTP=1` is explicitly set for a trusted internal network.
 
 Local pass forwards the receive-pack payload; review/block rejects it; scanner/process/JSON failures reject under default fail-closed. Local approvals are not cached. Direct pushes that bypass this remote are outside its control. Upstream authentication must be configured separately; the minimal remote URL example does not supply credentials. The proxy exposes `GET /healthz` for liveness probes; the standalone image sets a `HEALTHCHECK` against it.
 

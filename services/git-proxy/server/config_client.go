@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -130,6 +131,11 @@ type KuroAPIClient interface {
 type defaultKuroClient struct{}
 
 func (c *defaultKuroClient) Scan(dir, repo, commit, branch string) (bool, []proxyScanFinding, error) {
+	kuroURL, err := resolveKuroURL()
+	if err != nil {
+		return false, nil, err
+	}
+
 	body, _ := json.Marshal(map[string]string{
 		"path":   dir,
 		"repo":   repo,
@@ -137,8 +143,10 @@ func (c *defaultKuroClient) Scan(dir, repo, commit, branch string) (bool, []prox
 		"branch": branch,
 	})
 
-	kuroURL := getEnv("KURO_URL", "http://api:8080")
-	req, _ := http.NewRequest("POST", kuroURL+"/api/v1/scans/proxy", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", kuroURL+"/api/v1/scans/proxy", bytes.NewReader(body))
+	if err != nil {
+		return false, nil, fmt.Errorf("kuro scan request: %w", err)
+	}
 	req.Header.Set("Content-Type", "application/json")
 	if token := os.Getenv("KURO_API_KEY"); token != "" {
 		req.Header.Set("X-API-Key", token)
@@ -163,6 +171,37 @@ func (c *defaultKuroClient) Scan(dir, repo, commit, branch string) (bool, []prox
 		return true, result.Findings, nil
 	default:
 		return false, nil, fmt.Errorf("kuro scan returned unexpected status %d", resp.StatusCode)
+	}
+}
+
+// resolveKuroURL validates the Enterprise API endpoint. Plaintext HTTP is
+// rejected unless the operator explicitly opts in for a trusted internal
+// network via KURO_ALLOW_INSECURE_HTTP=1.
+func resolveKuroURL() (string, error) {
+	raw := getEnv("KURO_URL", "https://api:8080")
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Host == "" {
+		return "", fmt.Errorf("invalid KURO_URL %q", raw)
+	}
+	switch parsed.Scheme {
+	case "https":
+		return raw, nil
+	case "http":
+		if allowInsecureKuroHTTP() {
+			return raw, nil
+		}
+		return "", fmt.Errorf("KURO_URL %q uses plaintext http; use https or set KURO_ALLOW_INSECURE_HTTP=1 for a trusted internal network", raw)
+	default:
+		return "", fmt.Errorf("KURO_URL %q must use https", raw)
+	}
+}
+
+func allowInsecureKuroHTTP() bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("KURO_ALLOW_INSECURE_HTTP"))) {
+	case "1", "true":
+		return true
+	default:
+		return false
 	}
 }
 
