@@ -65,3 +65,9 @@ The two hardening items remain open. For the image, first implement/test a genui
 ## Validation status
 
 Inventory/enforcement evidence above is completed. Dependency remediation passed local build/tests/vet/race checks, module tidy/workspace synchronization and native CI on implementation commit `e40b1915dc883e2c5c146465d9566aa5ccd759d0`: [CI run 38185085418](https://github.com/Haiagari/kuro-core/actions/runs/38185085418), [trusted gate run 38185083898](https://github.com/Haiagari/kuro-core/actions/runs/38185083898), and [secret scanning run 38185085399](https://github.com/Haiagari/kuro-core/actions/runs/38185085399). The same-base gate comparison confirmed 27 base records, 25 candidate records and zero introduced records. The two x/text advisories are absent from the patched candidate; the 25 fixture/false-positive/hardening records remain visible. This remediation is proposed in PR #21 until reviewed and merged; no release is published by this audit.
+
+## Post-audit status (2026-12-14)
+
+- `CKV_DOCKER_2` (image healthcheck): resolved in PR #32 — the Git proxy exposes `GET /healthz` and `services/git-proxy/Dockerfile` defines a real `HEALTHCHECK` against it.
+- API-mode transport: resolved in PR #34 — `KURO_URL` defaults to `https://api:8080`; plaintext `http://` endpoints are rejected unless `KURO_ALLOW_INSECURE_HTTP=1` is explicitly set for a trusted internal network.
+- Dependency remediation (x/text v0.41.0) was merged in PR #21. Fixture/false-positive records remain visible under the adoption policy described above; this update does not waive or suppress them.
